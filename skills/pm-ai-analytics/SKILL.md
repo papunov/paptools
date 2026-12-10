@@ -164,3 +164,19 @@ if ai_info:
   - 🔄 *Превключи на Polling (Local)* — изтрива Webhook-а от Telegram и активира локалния polling.
   - ℹ️ *Статус* — извлича информация за текущото състояние и чакащи съобщения от Telegram API.
 - Вграден **AI Тестов Симулатор** за изпробване на категоризацията директно от браузъра.
+
+---
+
+## 7. Azure AI Search (Free Tier + Gemini Embeddings)
+
+- **Azure ресурс**: `papmgr-ai-search` (Resource Group `WebApp`, регион `West Europe`, SKU `free` — 50 MB / до 3 индекса, Endpoint `https://papmgr-ai-search.search.windows.net`).
+- **Индекс**: `pm-unified-index` (REST API `2024-07-01`) с български анализатор `bg.microsoft`, `suggester` (`sg-pm`) и 768-мерно векторно поле `contentVector` (`Collection(Edm.Half)` / `float16` HNSW).
+- **Настройки в MongoDB (`Settings` колекция)**:
+  - `AzureSearch_Enabled` (`"true"`/`"false"`)
+  - `AzureSearch_Endpoint`, `AzureSearch_Api_Key`, `AzureSearch_Index_Name`
+  - `Gemini_Embedding_Model` (по подразбиране `gemini-embedding-001`)
+  - `AzureSearch_Last_Sync_Utc` (watermark за инкрементална синхронизация)
+- **Сървизи и инструменти в `Web.ManagerV2`**:
+  - `IAzureSearchService` / `AzureSearchService`: `TestConnectionAsync`, `EnsureIndexExistsAsync`, `SearchAsync` (BM25), `HybridSearchAsync` (BM25 + Gemini embedding с филтър `userId`), `UpsertDocumentAsync` (real-time индексиране при запис на транзакция) и `SuggestCategoryAsync` (k-NN предложение за категория по индексираната история).
+  - `SemanticSearchTool` (`SearchPersonalKnowledge : IAiTool`): регистриран в `IAiToolRegistry` за директно ползване от Gemini Чат Асистента и Telegram бота.
+  - UI интеграция: секция **Azure AI Search** в `/settings`, група **Azure AI Search** в `CommandPalette` (`Ctrl+K`) и бутон **AI Предложи** + автоматичен k-NN fallback в `AddNewTransaction`.
