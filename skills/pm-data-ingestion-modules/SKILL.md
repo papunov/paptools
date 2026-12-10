@@ -92,3 +92,17 @@ description: >-
   - **Синхронизация на автомобили**: Разпознава кой автомобил от `UserSettings` отговаря на данните и автоматично обновява неговия глобален километраж (`Cars.CurrentKM`), ако новият пробег е по-голям.
   - **Запис в дневника**: Извършва групово вмъкване/обновяване в `CarDrivingStats`.
   - **Почистване**: След успешно съхранение в MongoDB, обработените Excel файлове се изтриват автоматично от GCS bucket-а, за да не се обработват повторно.
+
+---
+
+## 7. Azure AI Search Sync (`modules/search_sync.py`)
+
+- **Основна цел**: Инкрементална синхронизация и векторизация на документи от MongoDB Atlas към Azure AI Search (`pm-unified-index`) с Google Gemini embeddings (`gemini-embedding-001`, 768 измерения).
+- **График**: `CRON_SEARCH_SYNC` (по подразбиране `30 2 * * *` UTC), управляем през `ENABLE_SEARCH_SYNC`.
+- **Източници**: `Transactions` (до 3000 при първоначален sync), `Notes`, `Reminders`, `CarServices`, `CarRepairs`, `AIStocksInformations`, `AIBNBRates`, `AIRebalancingAnalyses`.
+- **Ключова логика**:
+  - Чете конфигурацията директно от MongoDB `Settings` за всеки потребител с `AzureSearch_Enabled == "true"` (`AzureSearch_Endpoint`, `AzureSearch_Api_Key`, `AzureSearch_Index_Name`, `Gemini_API_KEY`, `Gemini_Embedding_Model`, `DefaultCurrency`).
+  - Идемпотентно създава индекса (REST API `2024-07-01`, `bg.microsoft` + `Collection(Edm.Half)` 768-dim HNSW).
+  - Векторизира на бачове по 50 чрез Gemini `batchEmbedContents` и качва чрез `mergeOrUpload` на бачове по 100.
+  - Пази watermark в `Settings` (`AzureSearch_Last_Sync_Utc`); поддържа ръчно пълно преиндексиране с `python -m modules.search_sync --full`.
+  - Проверява `/stats` на индекса и изпраща имейл предупреждение при достигане на `SEARCH_SYNC_STORAGE_WARN_MB` (по подразбиране 40 MB от 50 MB).
