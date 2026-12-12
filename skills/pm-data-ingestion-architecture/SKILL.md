@@ -109,3 +109,14 @@ PersonalManager-Data-Ingestion/
     --env-file /home/papun/papmgr02/env.env \
     ghcr.io/papun/personalmanager-data-ingestion:latest
   ```
+
+---
+
+## 📨 On-Demand Стартиране на Задачи (GCP Pub/Sub)
+
+- **GCP проект**: `nikolay-papunov`
+- **Topic**: `pm-job-triggers` (`Web.ManagerV2` публикува през `IPubSubJobTriggerService` / `Google.Cloud.PubSub.V1` чрез `GCP_Credentials` от `Settings`)
+- **Pull Subscription**: `pm-job-triggers-sub` (`core/pubsub_listener.py` слуша чрез `google-cloud-pubsub` streaming pull паралелно с `APScheduler`, без нужда от публични портове)
+- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `all`.
+- **Защита**: per-job `threading.Lock` срещу паралелно дублиране и начален статус `"Running"` в `JobStatuses` при стартиране.
+- **UI**: секция „Фонови задачи · On-Demand (GCP Pub/Sub)“ в `Web.ManagerV2/Pages/Settings.razor`.
