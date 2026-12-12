@@ -120,3 +120,13 @@ public class BaseEntity
 - Активира се в `Startup.cs` **само** при зададен `Azure:SignalR:ConnectionString` (в PROD през Azure App Service Environment Variable `Azure__SignalR__ConnectionString`; локално остава празен, за да работи вграденият SignalR).
 - Конфигуриран е с `ServerStickyMode = ServerStickyMode.Required` и `InitialHubServerConnectionCount = 2` (оптимизирано за App Service F1 + SignalR Free Tier).
 - При изтриване на `Azure__SignalR__ConnectionString` и рестарт приложението автоматично се връща към локалния SignalR.
+
+---
+
+## 📊 Azure Application Insights, Компресия и Тайни (`Web.ManagerV2`)
+
+- **Application Insights (`papmgr2-insights` → Log Analytics `papmgr2-logs`, RG `WebApp`, `westeurope`)**:
+  - Retention `30 дни`, Daily Cap `0.15 GB/ден` (~4.5 GB/мес., под 5 GB Free квотата).
+  - Активира се условно в `Startup.cs` (`Microsoft.ApplicationInsights.AspNetCore 3.2.0`) само при зададен `APPLICATIONINSIGHTS_CONNECTION_STRING`.
+- **Response Compression**: активирани `Brotli` + `Gzip` (`EnableForHttps = true`) в `Startup.cs`.
+- **AutoMapper LicenseKey**: чете се от `Configuration["AutoMapper:LicenseKey"]` (в PROD през `AutoMapper__LicenseKey` в App Service, локално в `dotnet user-secrets`).
