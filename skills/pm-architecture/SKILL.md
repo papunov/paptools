@@ -111,3 +111,12 @@ public class BaseEntity
 
 2. **Зависимости и Dependency Injection**:
    - Регистрирайте услугите в `Startup.cs` (`ConfigureServices`) на `Web.ManagerV2` или `Web.API`.
+
+---
+
+## 📡 Azure SignalR Service (`Web.ManagerV2`)
+
+`Web.ManagerV2` поддържа условна интеграция с **Azure SignalR Service** (`Microsoft.Azure.SignalR` 1.34.1) за Blazor Server:
+- Активира се в `Startup.cs` **само** при зададен `Azure:SignalR:ConnectionString` (в PROD през Azure App Service Environment Variable `Azure__SignalR__ConnectionString`; локално остава празен, за да работи вграденият SignalR).
+- Конфигуриран е с `ServerStickyMode = ServerStickyMode.Required` и `InitialHubServerConnectionCount = 2` (оптимизирано за App Service F1 + SignalR Free Tier).
+- При изтриване на `Azure__SignalR__ConnectionString` и рестарт приложението автоматично се връща към локалния SignalR.
