@@ -106,3 +106,18 @@ description: >-
   - Векторизира на бачове по 50 чрез Gemini `batchEmbedContents` и качва чрез `mergeOrUpload` на бачове по 100.
   - Пази watermark в `Settings` (`AzureSearch_Last_Sync_Utc`); поддържа ръчно пълно преиндексиране с `python -m modules.search_sync --full`.
   - Проверява `/stats` на индекса и изпраща имейл предупреждение при достигане на `SEARCH_SYNC_STORAGE_WARN_MB` (по подразбиране 40 MB от 50 MB).
+
+---
+
+## 8. BigQuery BI Sync (`modules/bigquery_sync.py`)
+- **Задача**: `BigQuery BI Sync` (`CRON_BIGQUERY_SYNC`, по подразбиране `30 3 * * *` UTC + Pub/Sub `bigquery_sync`).
+- **Цел**: `nikolay-papunov:personal_manager` (локация `EU`), използва `GCP_Credentials` от MongoDB `Settings`.
+- **Таблици (`WRITE_TRUNCATE`)**: `transactions`, `salaries`, `net_worth_snapshots`, `dividends`, `stocks`, `fuel_records`, `car_expenses`, `bnb_rates`.
+- **SQL Views за Looker Studio (`PersonalManager BI`)**: `v_monthly_cashflow`, `v_personal_inflation`, `v_dividends_summary`, `v_car_tco`.
+
+---
+
+## 9. Дневни известия — FCM Push & Telegram (`modules/notifications_digest.py`, `core/notifier.py`)
+- **Задача**: `Notifications Digest` (`CRON_NOTIFICATIONS_DIGEST`, по подразбиране `30 6 * * *` UTC + Pub/Sub `notifications_digest`).
+- **Обхват**: предстоящи `Reminders` (3 дни), `Subscriptions` (днес/утре), неплатени `LeaseContracts` (5 дни) и неделно обобщение на разходите (7 дни); плюс автоматичен алерт от `safe_execute` при всяка `FAILED` задача.
+- **Канали** (управлявани от `/settings` в MongoDB `Settings`): `Notifications_FCM_Enabled` (FCM HTTP v1, проект `gen-lang-client-0585765086`, авто-почистване на `UNREGISTERED` токени) и/или `Notifications_Telegram_Enabled` (Telegram Bot API).
