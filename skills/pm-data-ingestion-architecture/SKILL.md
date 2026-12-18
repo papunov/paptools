@@ -120,6 +120,15 @@ PersonalManager-Data-Ingestion/
 - **GCP проект**: `nikolay-papunov`
 - **Topic**: `pm-job-triggers` (`Web.ManagerV2` публикува през `IPubSubJobTriggerService` / `Google.Cloud.PubSub.V1` чрез `GCP_Credentials` от `Settings`)
 - **Pull Subscription**: `pm-job-triggers-sub` (`core/pubsub_listener.py` слуша чрез `google-cloud-pubsub` streaming pull паралелно с `APScheduler`, без нужда от публични портове)
-- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `all`.
+- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `bigquery_sync`, `all`.
 - **Защита**: per-job `threading.Lock` срещу паралелно дублиране и начален статус `"Running"` в `JobStatuses` при стартиране.
 - **UI**: секция „Фонови задачи · On-Demand (GCP Pub/Sub)“ в `Web.ManagerV2/Pages/Settings.razor`.
+
+---
+
+## 📊 BigQuery BI Sync & Looker Studio (`modules/bigquery_sync.py`)
+
+- **GCP Dataset**: `nikolay-papunov:personal_manager` (локация `EU`, Always Free: 10 GB сторидж + 1 TB заявки/месец).
+- **График**: `CRON_BIGQUERY_SYNC` (по подразбиране `30 3 * * *` UTC) + on-demand през Pub/Sub (`bigquery_sync`).
+- **Синхронизирани таблици (`WRITE_TRUNCATE`)**: `transactions`, `salaries`, `net_worth_snapshots`, `dividends`, `stocks`, `fuel_records`, `car_expenses`, `bnb_rates`.
+- **Готови SQL Views за Looker Studio**: `v_monthly_cashflow`, `v_personal_inflation`, `v_dividends_summary`, `v_car_tco`.
