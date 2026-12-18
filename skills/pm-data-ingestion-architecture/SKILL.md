@@ -120,9 +120,18 @@ PersonalManager-Data-Ingestion/
 - **GCP проект**: `nikolay-papunov`
 - **Topic**: `pm-job-triggers` (`Web.ManagerV2` публикува през `IPubSubJobTriggerService` / `Google.Cloud.PubSub.V1` чрез `GCP_Credentials` от `Settings`)
 - **Pull Subscription**: `pm-job-triggers-sub` (`core/pubsub_listener.py` слуша чрез `google-cloud-pubsub` streaming pull паралелно с `APScheduler`, без нужда от публични портове)
-- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `bigquery_sync`, `all`.
+- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `bigquery_sync`, `notifications_digest`, `all`.
 - **Защита**: per-job `threading.Lock` срещу паралелно дублиране и начален статус `"Running"` в `JobStatuses` при стартиране.
 - **UI**: секция „Фонови задачи · On-Demand (GCP Pub/Sub)“ в `Web.ManagerV2/Pages/Settings.razor`.
+
+---
+
+## 🔔 Унифицирани Известия — FCM Push & Telegram (`core/notifier.py`, `modules/notifications_digest.py`)
+
+- **Конфигурируеми канали в `/settings`** (записани в MongoDB `Settings`):
+  - `Notifications_FCM_Enabled` (`"true"`/`"false"`) — Firebase Cloud Messaging HTTP v1 (проект `gen-lang-client-0585765086`, Service Worker `/firebase-messaging-sw.js`, `Firebase_Credentials_Json`, `Firebase_Vapid_Key`, `FCM_Device_Tokens`). Работи и при затворен браузър.
+  - `Notifications_Telegram_Enabled` (`"true"`/`"false"`) — изпращане през Telegram Bot API (`Telegram_Bot_Token`, `Telegram_Chat_ID`).
+- **График**: `CRON_NOTIFICATIONS_DIGEST` (по подразбиране `30 6 * * *` UTC = 08:30 БГ време) + автоматични аларми при `FAILED` задача в `safe_execute` + on-demand тригер `notifications_digest`.
 
 ---
 
