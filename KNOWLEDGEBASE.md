@@ -80,10 +80,10 @@
 ```
 
 ### Основен стек:
-- **Уеб интерфейс & API**: `.NET` / `Blazor Server` (`Web.ManagerV2`), `Web.API`, `SysFunctions`, `DataModels`.
-- **Клиентски PWA Сюит**: `.NET 10` / `Blazor WebAssembly` (`MegaTools`), `Radzen.Blazor`, PWA Service Worker, Finnhub API.
-- **База данни**: `MongoDB Atlas` (`papcl01-wqwkg.azure.mongodb.net`, DB: `PersonalManager`).
-- **Фонова обработка & AI**: `Python 3.11+`, `APScheduler`, `pymongo`, `Google Document AI`, `Google Gemini API`.
+- **Уеб интерфейс & API**: `.NET 10` / `Blazor Server` (`Web.ManagerV2` на Azure App Service F1 `PapMgr2`, условен **Azure SignalR Service** `papmgr2-signalr` Free_F1, **Azure Application Insights** `papmgr2-insights` + `papmgr2-logs`, Brotli/Gzip компресия), `Web.API`, `SysFunctions`, `DataModels`.
+- **Клиентски PWA Сюит**: `.NET 10` / `Blazor WebAssembly` (`MegaTools` на Azure Static Web Apps), `Radzen.Blazor`, PWA Service Worker, Finnhub API.
+- **База данни & BI**: `MongoDB Atlas` (`papcl01-wqwkg.azure.mongodb.net`, DB: `PersonalManager`), **GCP BigQuery** (`nikolay-papunov:personal_manager`, EU) + **Looker Studio** (`PersonalManager BI`).
+- **Фонова обработка, AI & Известия**: `Python 3.11+`, `APScheduler` (9 задачи), **GCP Pub/Sub** (`pm-job-triggers` / `pm-job-triggers-sub` on-demand тригери), **GCP Secret Manager** (`pm-data-ingestion-env`), `Google Gemini API`, **Azure AI Search**, **Firebase Cloud Messaging (FCM HTTP v1)** + **Telegram Bot**.
 - **MCP Сървър**: `mongodb-mcp-server` с преконфигуриран Atlas Connection String.
 
 ---
@@ -142,7 +142,11 @@ PersonalManager Database (56 Collections)
   - `stock_ai_data.py`: Автоматизирано генериране на подробни AI инвестиционни досиета (`AIStocksInformations`) с включен Google Search Grounding за актуални борсови котировки, последни финансови отчети и гласувани дивиденти в реално време, RAG инжектиране на локални портфейлни данни и runtime кеширане.
   - `daily_automation.py`: Ежедневни финансови автоматизации: начисляване на лихви по депозити, падежиране на регулярни разходи (с коректна логика за края на месеца), конвертиране на мултивалутни абонаменти, оптимизирано $O(N)$ обобщение на баланси и анализ на горивната ефективност (`FuelConsumptionAnalysis`).
   - `gcp_processor.py`: Парсър за телематични Excel логове от Google Cloud Storage (GCS bucket), синхронизация на километри (`Cars.CurrentKM`) и записи в `CarDrivingStats`.
-- **`JobStatuses`**: Мониторинг лог за всяко стартиране на фонова задача (`JobName`, `Status`, `DurationSeconds`, `Error`, `ExecutedAt`).
+  - `search_sync.py`: Инкрементална синхронизация и векторизация към Azure AI Search (`pm-unified-index`).
+  - `bigquery_sync.py`: Нощен и on-demand (`WRITE_TRUNCATE`) експорт на 8 таблици (`transactions`, `salaries`, `net_worth_snapshots`, `dividends`, `stocks`, `fuel_records`, `car_expenses`, `bnb_rates`) и 4 готови SQL Views (`v_monthly_cashflow`, `v_personal_inflation`, `v_dividends_summary`, `v_car_tco`) в **GCP BigQuery** (`nikolay-papunov:personal_manager`) за **Looker Studio** (`PersonalManager BI`).
+  - `notifications_digest.py` & `core/notifier.py`: Унифицирани дневни известия (`Reminders`, `Subscriptions`, `LeaseContracts`, неделно обобщение) и аларми при `FAILED` задача през **Firebase Cloud Messaging (FCM HTTP v1)** и/или **Telegram Bot**, управлявани от `/settings`.
+- **On-Demand & Тайни**: `core/pubsub_listener.py` (GCP Pub/Sub Pull subscription `pm-job-triggers-sub` за всички 9 задачи + `all`) и `core/secret_loader.py` (GCP Secret Manager тайна `pm-data-ingestion-env`, без локален `env.env`).
+- **`JobStatuses`**: Мониторинг лог за всяко стартиране на фонова задача (`JobName`, `Status` — `"Running"`/`"Success"`/`"Failed"`, `DurationSeconds`, `Error`, `ExecutedAt`).
 
 ### 🧮 5.6 MegaTools - PWA Калкулатори & Инвестиционен Сюит
 - **Пакет**: `MegaTools` – самостоятелно Blazor WebAssembly Progressive Web App (PWA) решение на .NET 10.
