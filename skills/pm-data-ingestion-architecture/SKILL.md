@@ -76,8 +76,8 @@ PersonalManager-Data-Ingestion/
 | **Stock AI** | `CRON_STOCK_AI` | `0 4 * * 0` | Всяка неделя в 04:00 (AI досиета за акции) |
 | **Daily Automation** | `CRON_DAILY_AUTOMATION` | `0 2 * * *` | Всяка нощ в 02:00 (Депозити, разходи, баланси) |
 | **GCP Processor** | `CRON_GCP_PROCESSOR` | `0 3 * * *` | Всяка нощ в 03:00 (GCS телематика и пробег) |
-| **Trading 212 Sync** | `CRON_SYNC_TRADING212` | `0 6 * * 1` | Всеки понеделник в 06:00 UTC (импорт до предходната неделя чрез `POST /api/cron/sync-trading212`) |
-| **IBKR Sync** | `CRON_SYNC_IBKR` | `0 7 * * 0` | Всяка неделя в 07:00 UTC (Flex Web Service синхронизация чрез `POST /api/cron/sync-ibkr`) |
+| **Trading 212 Sync** | `CRON_SYNC_TRADING212` | `0 6 * * mon` | Всеки понеделник в 06:00 UTC (импорт до предходната неделя чрез `POST /api/cron/sync-trading212`) |
+| **IBKR Sync** | `CRON_SYNC_IBKR` | `0 7 * * sun` | Всяка неделя в 07:00 UTC (Flex Web Service синхронизация чрез `POST /api/cron/sync-ibkr`) |
 
 ### Допълнителни Променливи в `.env`
 
