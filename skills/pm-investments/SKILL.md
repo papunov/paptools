@@ -183,3 +183,18 @@ decimal rateBGN = await bnbQuery.CurrencyToBGNForDate("USD", 2026, 8, 11);
   - `FeeInCurrency = CalculatedFee`
   - Автоматично обновява `CurrentPriceInCurrency` на фонда и извиква `InvestmentService.UpdateFunds()` за преизчисление на целия портфейл.
 
+---
+
+## 9. Interactive Brokers Flex Web Service API (`InteractiveBrokers_API.cs`, `InteractiveBrokersImportDialog.razor`)
+
+Аналогично на Trading 212 API, PersonalManager поддържа директна синхронизация с Interactive Brokers чрез **Flex Web Service v3** (без локален Gateway и без 2FA при всяко пускане):
+
+- **Настройки в MongoDB `Settings`**: `IBKR_Flex_Token` и `IBKR_Flex_QueryId`, управлявани през `IManagerService` (`GetIBKR_Flex_Token`, `GetIBKR_Flex_QueryId`, `SetIBKR_Flex_Token`, `SetIBKR_Flex_QueryId`) и UI секция в `/settings` (таб **Инвестиции & Задачи**) с бутон за тест на връзката.
+- **API клиент (`SysFunctions/API_Calls/InteractiveBrokers_API.cs`)**: 2-стъпков асинхронен поток `SendRequest` → `ReferenceCode` → polling `GetStatement` (с обработка на междинни кодове `1019` / `1018`) → връща XML (`FlexQueryResponse`).
+- **XML парсър (`Importers.ImportInteractiveBrokersFlexXml`)**:
+  - **`<Trades>`**: Обединява частични `EXECUTION` записи по `ibOrderID` (или ползва директно `ORDER` записи) в `InvestStockOrder` за `assetCategory="STK"` (автоматично разпознава `Is_ETF` по `subCategory="ETF"`) и в `BrokerFee` (`Type="Forex"`) за `assetCategory="CASH"`.
+  - **`<CashTransactions>`**: Извлича `Dividends` и `Payment In Lieu Of Dividends` в `Dividend`, навързва `Withholding Tax` / `871(m) Withholding` по `actionID` (с fallback по тикер + дата), както и `Broker Interest Received` (`CashInterest`) и `Other Fees` / `Broker Fees` (`BrokerFee`).
+  - **Съвместимост и дедупликация**: Генерира `OrderID` по същата конвенция (`{Ticker}-{UnixTime}`) като CSV импорта в `ImportDataInteractiveBrokers`, така че `InvestmentService.Import*` автоматично пропуска вече записаните от предишни CSV/API импорти.
+- **UI**: Бутон **IBKR API** в `Investments.razor` отваря `InteractiveBrokersImportDialog.razor` (опции: целият Flex отчет с дедупликация или само от избрана дата нататък).
+
+
