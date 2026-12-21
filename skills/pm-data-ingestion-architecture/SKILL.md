@@ -76,6 +76,8 @@ PersonalManager-Data-Ingestion/
 | **Stock AI** | `CRON_STOCK_AI` | `0 4 * * 0` | Всяка неделя в 04:00 (AI досиета за акции) |
 | **Daily Automation** | `CRON_DAILY_AUTOMATION` | `0 2 * * *` | Всяка нощ в 02:00 (Депозити, разходи, баланси) |
 | **GCP Processor** | `CRON_GCP_PROCESSOR` | `0 3 * * *` | Всяка нощ в 03:00 (GCS телематика и пробег) |
+| **Trading 212 Sync** | `CRON_SYNC_TRADING212` | `0 6 * * 1` | Всеки понеделник в 06:00 UTC (импорт до предходната неделя чрез `POST /api/cron/sync-trading212`) |
+| **IBKR Sync** | `CRON_SYNC_IBKR` | `0 7 * * 0` | Всяка неделя в 07:00 UTC (Flex Web Service синхронизация чрез `POST /api/cron/sync-ibkr`) |
 
 ### Допълнителни Променливи в `.env`
 
@@ -120,7 +122,7 @@ PersonalManager-Data-Ingestion/
 - **GCP проект**: `nikolay-papunov`
 - **Topic**: `pm-job-triggers` (`Web.ManagerV2` публикува през `IPubSubJobTriggerService` / `Google.Cloud.PubSub.V1` чрез `GCP_Credentials` от `Settings`)
 - **Pull Subscription**: `pm-job-triggers-sub` (`core/pubsub_listener.py` слуша чрез `google-cloud-pubsub` streaming pull паралелно с `APScheduler`, без нужда от публични портове)
-- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `bigquery_sync`, `notifications_digest`, `all`.
+- **Поддържани ключове (`job`)**: `bnb_export`, `market_export`, `ai_data`, `stock_ai` (с опционален `params.ticker`), `daily_automation`, `gcp_processor`, `search_sync`, `bigquery_sync`, `notifications_digest`, `sync_trading212`, `sync_ibkr`, `all`.
 - **Защита**: per-job `threading.Lock` срещу паралелно дублиране и начален статус `"Running"` в `JobStatuses` при стартиране.
 - **UI**: секция „Фонови задачи · On-Demand (GCP Pub/Sub)“ в `Web.ManagerV2/Pages/Settings.razor`.
 
