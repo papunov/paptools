@@ -130,3 +130,14 @@ public class BaseEntity
   - Активира се условно в `Startup.cs` (`Microsoft.ApplicationInsights.AspNetCore 3.2.0`) само при зададен `APPLICATIONINSIGHTS_CONNECTION_STRING`.
 - **Response Compression**: активирани `Brotli` + `Gzip` (`EnableForHttps = true`) в `Startup.cs`.
 - **AutoMapper LicenseKey**: чете се от `Configuration["AutoMapper:LicenseKey"]` (в PROD през `AutoMapper__LicenseKey` в App Service, локално в `dotnet user-secrets`).
+
+---
+
+## 🐳 Локален Podman Деплой на `papsrv01` (`Web.ManagerV2`)
+
+Освен в Azure App Service (`PapMgr2`), `Web.ManagerV2` се деплойва и локално на `papsrv01` (RHEL 9, rootful Podman 5.x, мрежа `papunov`):
+- **Локален Docker Registry**: контейнер `docker-registry` (`docker.io/library/registry:2`) на порт `5000` (volume `docker-registry-data`, `REGISTRY_STORAGE_DELETE_ENABLED=true`, `/etc/containers/registries.conf.d/010-local-registry.conf`).
+- **Контейнер на сайта**: `papmgr2` от образ `localhost:5000/personalmanager:<tag>`, порт `8080` вътре в мрежа `papunov` (публикуван локално на `127.0.0.1:8085:8080` за healthcheck), volume `papmgr2-dataprotection:/root/.aspnet/DataProtection-Keys` и `--env-file /home/papunov/PersonalManager/papmgr2.env` (без `Azure__SignalR__ConnectionString`, за да ползва вградения локален SignalR).
+- **CI/CD (`azure-pipelines.yml`)**: self-hosted Azure Pipelines agent в `/home/papunov/azagent` (pool `papsrv01`), който при push в `master` билдва `.NET 10` образа (`Dockerfile`), качва го в `localhost:5000/personalmanager` и рестартира `papmgr2`.
+- **MSBuild особеност**: `FilterUnneededRuntimesFromPublish` в `Web.ManagerV2.csproj` е ограничен до `Condition="'$(OS)' == 'Windows_NT' and '$(DisableLinuxRuntimeTrim)' != 'true'"`, за да не изтрива `runtimes/linux` при контейнерни билдове.
+- **Локален достъп**: `https://papmgr2.local` през `nginx_proxy_manager` (`papmgr2:8080` с WebSockets), с добавен Entra ID Redirect URI `https://papmgr2.local/signin-oidc`.
