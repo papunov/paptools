@@ -80,7 +80,7 @@
 ```
 
 ### Основен стек:
-- **Уеб интерфейс & API**: `.NET 10` / `Blazor Server` (`Web.ManagerV2` на Azure App Service F1 `PapMgr2`, условен **Azure SignalR Service** `papmgr2-signalr` Free_F1, **Azure Application Insights** `papmgr2-insights` + `papmgr2-logs`, Brotli/Gzip компресия), `Web.API`, `SysFunctions`, `DataModels`.
+- **Уеб интерфейс & API**: `.NET 10` / `Blazor Server` (`Web.ManagerV2` на Azure App Service F1 `PapMgr2` с условен **Azure SignalR Service** `papmgr2-signalr` Free_F1 и **Azure Application Insights** `papmgr2-insights` + `papmgr2-logs`, както и локален rootful **Podman** деплой на `papsrv01` на `https://papmgr2.local` с локален Docker Registry `localhost:5000` и self-hosted Azure DevOps агент `papsrv01`, Brotli/Gzip компресия), `Web.API`, `SysFunctions`, `DataModels`.
 - **Клиентски PWA Сюит**: `.NET 10` / `Blazor WebAssembly` (`MegaTools` на Azure Static Web Apps), `Radzen.Blazor`, PWA Service Worker, Finnhub API.
 - **База данни & BI**: `MongoDB Atlas` (`papcl01-wqwkg.azure.mongodb.net`, DB: `PersonalManager`), **GCP BigQuery** (`nikolay-papunov:personal_manager`, EU) + **Looker Studio** (`PersonalManager BI`).
 - **Фонова обработка, AI & Известия**: `Python 3.11+`, `APScheduler` (9 задачи), **GCP Pub/Sub** (`pm-job-triggers` / `pm-job-triggers-sub` on-demand тригери), **GCP Secret Manager** (`pm-data-ingestion-env`), `Google Gemini API`, **Azure AI Search**, **Firebase Cloud Messaging (FCM HTTP v1)** + **Telegram Bot**.

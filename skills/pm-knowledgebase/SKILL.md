@@ -39,7 +39,7 @@ paptools Skills Map
 ## 📐 Бърз Справочник по Архитектура
 
 - **Blazor UI & API (`.NET 10`)**:
-  - `Web.ManagerV2`: Blazor Server UI (Code-Behind `.razor` + `.razor.cs`) на Azure App Service F1 (`PapMgr2`), с условен **Azure SignalR Service** (`papmgr2-signalr`), **Azure Application Insights** (`papmgr2-insights`), Brotli/Gzip компресия, **GCP Pub/Sub** on-demand тригери и конфигурируеми канали за известия (**FCM Push** + **Telegram**).
+  - `Web.ManagerV2`: Blazor Server UI (Code-Behind `.razor` + `.razor.cs`) на Azure App Service F1 (`PapMgr2`) с условен **Azure SignalR Service** (`papmgr2-signalr`) и **Azure Application Insights** (`papmgr2-insights`), както и локален rootful **Podman** деплой на `papsrv01` (`https://papmgr2.local`, локален Docker Registry `localhost:5000`, self-hosted Azure DevOps агент `papsrv01`), Brotli/Gzip компресия, **GCP Pub/Sub** on-demand тригери и конфигурируеми канали за известия (**FCM Push** + **Telegram**).
   - `Web.API`: REST контролери за мобилни приложения и външни интеграции.
   - `SysFunctions`: Валидатори, математически конвертори, БНБ изчисления.
   - `DataModels`: MongoDB BSON модели.
