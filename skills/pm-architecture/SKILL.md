@@ -143,3 +143,23 @@ public class BaseEntity
   - `FilterUnneededRuntimesFromPublish` в `Web.ManagerV2.csproj` е ограничен до `Condition="'$(OS)' == 'Windows_NT' and '$(DisableLinuxRuntimeTrim)' != 'true'"`, за да не изтрива `runtimes/linux` при контейнерни билдове.
   - В `Dockerfile` `dotnet publish` **не** трябва да ползва `--no-restore` (след копиране на `.razor` файловете е нужен restore за `Microsoft.AspNetCore.App.Internal.Assets`, иначе `/_framework/blazor.server.js` липсва и връща `404`); има вградена build проверка `test -f /app/publish/wwwroot/_framework/blazor.server.js`.
 - **Локален достъп (`https://papmgr2.local`)**: през `nginx_proxy_manager` (`papmgr2:8080`, **Websockets Support** + **Force SSL**, self-signed SAN сертификат в `/home/papunov/certs/papmgr2.local.{crt,key}`), с добавен Entra ID Redirect URI `https://papmgr2.local/signin-oidc` и увеличени Nginx буфери в **Advanced** (`proxy_buffer_size 128k; proxy_buffers 4 256k; proxy_busy_buffers_size 256k; large_client_header_buffers 4 32k;`) заради размера на OpenID Connect cookie хедъра при `POST /signin-oidc`.
+
+---
+
+## 🛡️ Надеждност, Сигурност, Кеширане и Тестове (`Web.ManagerV2`)
+
+- **Health Checks (`Startup.cs`, `Web.ManagerV2/Infrastructure/`)**:
+  - `GET /health/live` (анонимен, tag `live`) — проверка дали процесът работи (`self`).
+  - `GET /health/ready` (анонимен, tag `ready`) — `MongoDbHealthCheck` с реален `ping` към MongoDB Atlas (5s timeout) и JSON отговор през `HealthCheckResponseWriter`.
+  - В `azure-pipelines.yml` деплоят на `papsrv01` проверява `http://127.0.0.1:8085/health/ready` (до 15 опита × 2s) и при неуспех автоматично прави **rollback** към предишния образ на контейнера `papmgr2`.
+- **Rate Limiting (`AddRateLimiter` / `UseRateLimiter`)**:
+  - Политика `cron` (FixedWindow: 10 req/min) за `BrokerSyncCronController` и `AutomationController`.
+  - Политика `webhook` (SlidingWindow: 60 req/min) за `TelegramWebhookController`.
+  - Политика `upload` (FixedWindow: 30 req/min) за `UploadController`.
+- **Security Headers (`SecurityHeadersMiddleware`)**: автоматично добавя `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` и `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- **Кеширане (`IMemoryCache`)**:
+  - `ManagerService.GetCategories()` (15 min TTL, инвалидация при добавяне на категория).
+  - `InvestmentService`: БНБ курсове (`GetRateForDate` 6h, `GetRateForDateApproximately` 1h, `GetLatestBNBRate`/`GetLatestCurrencyRate`/`GetBNBRates` 15m с инвалидация в `AddRateForDate`) и `GetStockPriceEntries` (10m с инвалидация в `AddNewStockPriceEntries`).
+- **Автоматизирани тестове (`PersonalManager.Tests`, `xUnit`, `.NET 10`)**:
+  - Покриват `SysFunctions` (`Convertors`, `MonthYearValidator`, `Validators`, `RegexValidators`) и инфраструктурни компоненти (`SecurityHeadersMiddleware`, `MongoDbHealthCheck`, `HealthCheckResponseWriter`).
+  - Изпълняват се автоматично като CI gate вътре в `Dockerfile` (`dotnet test -c Release`) преди `dotnet publish`.
