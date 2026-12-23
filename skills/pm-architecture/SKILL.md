@@ -137,7 +137,7 @@ public class BaseEntity
 
 Освен в Azure App Service (`PapMgr2`), `Web.ManagerV2` се деплойва и локално на `papsrv01` (RHEL 9, rootful Podman 5.x, мрежа `papunov`):
 - **Локален Docker Registry**: контейнер `docker-registry` (`docker.io/library/registry:2`) на порт `5000` (volume `docker-registry-data`, `REGISTRY_STORAGE_DELETE_ENABLED=true`, `/etc/containers/registries.conf.d/010-local-registry.conf`).
-- **Контейнер на сайта**: `papmgr2` от образ `localhost:5000/personalmanager:<tag>`, порт `8080` вътре в мрежа `papunov` (публикуван локално на `127.0.0.1:8085:8080` за healthcheck), volume `papmgr2-dataprotection:/root/.aspnet/DataProtection-Keys` и `--env-file /home/papunov/PersonalManager/papmgr2.env` (без `Azure__SignalR__ConnectionString`, за да ползва вградения локален SignalR).
+- **Контейнер на сайта**: `papmgr2` от образ `localhost:5000/personalmanager:<tag>`, порт `8080` вътре в мрежа `papunov` (публикуван локално на `127.0.0.1:8085:8080` за healthcheck), стартиран като non-root `USER app` (`UID/GID 1654`), volume `papmgr2-dataprotection:/home/app/.aspnet/DataProtection-Keys` (`chown 1654:1654`) и `--env-file /home/papunov/PersonalManager/papmgr2.env` (без `Azure__SignalR__ConnectionString`, за да ползва вградения локален SignalR).
 - **CI/CD (`azure-pipelines.yml`)**: self-hosted Azure Pipelines agent в `/home/papunov/azagent` (pool `papsrv01`, systemd услуга `vsts.agent.papunov.papsrv01.papsrv01.service`, Azure DevOps pipeline `definitionId=6`), който при push в `master` билдва `.NET 10` образа (`Dockerfile`), качва го в `localhost:5000/personalmanager` и рестартира `papmgr2`.
 - **MSBuild & `.NET 10` Docker особености**:
   - `FilterUnneededRuntimesFromPublish` в `Web.ManagerV2.csproj` е ограничен до `Condition="'$(OS)' == 'Windows_NT' and '$(DisableLinuxRuntimeTrim)' != 'true'"`, за да не изтрива `runtimes/linux` при контейнерни билдове.
@@ -163,3 +163,7 @@ public class BaseEntity
 - **Автоматизирани тестове (`PersonalManager.Tests`, `xUnit`, `.NET 10`)**:
   - Покриват `SysFunctions` (`Convertors`, `MonthYearValidator`, `Validators`, `RegexValidators`) и инфраструктурни компоненти (`SecurityHeadersMiddleware`, `MongoDbHealthCheck`, `HealthCheckResponseWriter`).
   - Изпълняват се автоматично като CI gate вътре в `Dockerfile` (`dotnet test -c Release`) преди `dotnet publish`.
+- **Security Checks (`Directory.Build.props`, `.gitleaks.toml`, `azure-pipelines.yml`)**:
+  - `NuGetAudit` (`NuGetAuditMode=all`, `NuGetAuditLevel=high`) и `.NET` Security Analyzers (`EnableNETAnalyzers=true`, `AnalysisModeSecurity=Recommended`) за всички проекти.
+  - **Gitleaks** secret scan преди `podman build` (с `.gitleaks.toml` allowlist за статични ресурси, тестове и `localhost` dev стойности).
+  - **Trivy** container image scan след `podman push` (`HIGH,CRITICAL` отчет + блокиране на `CRITICAL` уязвимости с наличен fix `--ignore-unfixed`).
