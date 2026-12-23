@@ -167,3 +167,10 @@ public class BaseEntity
   - `NuGetAudit` (`NuGetAuditMode=all`, `NuGetAuditLevel=high`) и `.NET` Security Analyzers (`EnableNETAnalyzers=true`, `AnalysisModeSecurity=Recommended`) за всички проекти.
   - **Gitleaks** secret scan преди `podman build` (с `.gitleaks.toml` allowlist за статични ресурси, тестове и `localhost` dev стойности).
   - **Trivy** container image scan след `podman push` (`HIGH,CRITICAL` отчет + блокиране на `CRITICAL` уязвимости с наличен fix `--ignore-unfixed`).
+- **Допълнителни продуктови модули (`Web.ManagerV2` & `SysFunctions`)**:
+  - **Privacy Mode (`window.pmPrivacy`)**: бутон „Око“ в `MainLayout.razor`, замъглява суми и валути (`.pm-sensitive` + автоматичен DOM observer) с hover-to-peek и `localStorage` запазване.
+  - **PWA Shortcuts (`manifest.json`)** и **Персонализиран Dashboard (`Index.razor`)** с пренареждане и скриване на уиджети (`window.pmDashboardPrefs`).
+  - **НАП FIFO & WHT & Tax-Loss Harvesting (`SysFunctions/Investments/NapTaxCalculator.cs`)** в `/investments/declaration` и **TWR / XIRR / Max Drawdown (`PortfolioPerformanceCalculator.cs`)** в `/net-worth`.
+  - **BankImports Fuzzy дедупликация** (±2 дни, същата сума и посока) в `BankImportService.cs`.
+  - **Проактивни алерги и JobStatuses мониторинг (`IProactiveInsightsService`)**: `POST /api/cron/proactive-insights` + Telegram `/summary` команда (аномалии в разходи >125% спрямо 3-мес. средно, 14-дневни авто/лизинг срокове, 2+ поредни грешки в `JobStatuses`).
+  - **Telegram Inline потвърждения**: `CallbackQuery` (`pm_confirm:` / `pm_cancel:`) за разчетени касови бележки + AI What-If deep-link от `/fire-calculator` към `/ai-assistant?prompt=...`.
