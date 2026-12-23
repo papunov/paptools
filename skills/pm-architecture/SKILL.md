@@ -170,7 +170,7 @@ public class BaseEntity
 - **Допълнителни продуктови модули (`Web.ManagerV2` & `SysFunctions`)**:
   - **Privacy Mode (`window.pmPrivacy`)**: бутон „Око“ в `MainLayout.razor`, замъглява суми и валути (`.pm-sensitive` + автоматичен DOM observer) с hover-to-peek и `localStorage` запазване.
   - **PWA Shortcuts (`manifest.json`)** и **Персонализиран Dashboard (`Index.razor`)** с пренареждане и скриване на уиджети (`window.pmDashboardPrefs`).
-  - **НАП FIFO & WHT & Tax-Loss Harvesting (`SysFunctions/Investments/NapTaxCalculator.cs`)** в `/investments/declaration` и **TWR / XIRR / Max Drawdown (`PortfolioPerformanceCalculator.cs`)** в `/net-worth`.
-  - **BankImports Fuzzy дедупликация** (±2 дни, същата сума и посока) в `BankImportService.cs`.
-  - **Проактивни алерги и JobStatuses мониторинг (`IProactiveInsightsService`)**: `POST /api/cron/proactive-insights` + Telegram `/summary` команда (аномалии в разходи >125% спрямо 3-мес. средно, 14-дневни авто/лизинг срокове, 2+ поредни грешки в `JobStatuses`).
-  - **Telegram Inline потвърждения**: `CallbackQuery` (`pm_confirm:` / `pm_cancel:`) за разчетени касови бележки + AI What-If deep-link от `/fire-calculator` към `/ai-assistant?prompt=...`.
+  - **НАП FIFO & WHT & Tax-Loss Harvesting (`SysFunctions/Investments/NapTaxCalculator.cs`)** + **3-листов Excel експорт (`IExcelService.GenerateNapDeclarationExcel`)** в `/investments/declaration` (с batch `Task.WhenAll` заявки `GetAllStockOrdersAsync`/`GetAllDividendsAsync`), **XIRR / валутна и концентрационна експозиция** в `/investments`, и **TWR / Max Drawdown (`PortfolioPerformanceCalculator.cs`)** в `/net-worth`.
+  - **BankImports Fuzzy дедупликация** (±2 дни, същата сума и посока) + **Split транзакции** и авто-предложение за правило при 2+ ръчни категоризации в `BankImports`.
+  - **Проактивни алерги и JobStatuses мониторинг (`IProactiveInsightsService`)**: `POST /api/cron/proactive-insights`, UI бутони в `Settings` и Telegram `/summary` команда (аномалии в разходи >125% спрямо 3-мес. средно, 14-дневни авто/лизинг срокове, 2+ поредни грешки в `JobStatuses`).
+  - **Telegram Inline потвърждения**: `CallbackQuery` (`pm_confirm:` / `pm_cancel:`) за разчетени касови бележки + AI What-If deep-link от `/fire-calculator` към `/ai-assistant?prompt=...` + глобални клавишни шорткъти (`Alt+P`, `Alt+N`, `Alt+Q`).
