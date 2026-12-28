@@ -101,13 +101,14 @@ PersonalManager-Data-Ingestion/
 - **Docker контейнер**: `papmgr2-data-ingestion`
 - **Docker мрежа**: `papunov`
 - **Конфигурационен файл / Тайни**: GCP Secret Manager тайна `pm-data-ingestion-env` (проект `nikolay-papunov`, JSON с 29 променливи, 1 активна версия), достъпвана през least-privilege Service Account `pm-secret-reader@nikolay-papunov.iam.gserviceaccount.com` (`/home/papun/papmgr02/pm-secret-reader.json`, монтиран `:ro`).
-- **Docker образ**: `papunov/personalmanager-data-ingestion:latest` (автоматичен GitHub Actions build).
-- **Команда за стартиране в Production**:
+- **Docker образ**: `papunov/personalmanager-data-ingestion:latest` (автоматичен GitHub Actions build с Gitleaks, Bandit, pip-audit, Hadolint, Trivy Config & Trivy Image gate; non-root `appuser`).
+- **Команда за стартиране в Production** (`--user 1001:1002` съвпада с `papun` UID/GID за четене на `chmod 600` `pm-secret-reader.json` в non-root контейнера):
   ```bash
   docker run -d \
     --name papmgr2-data-ingestion \
     --network papunov \
     --restart unless-stopped \
+    --user 1001:1002 \
     -e GCP_SECRET_NAME=pm-data-ingestion-env \
     -e GCP_SECRET_PROJECT=nikolay-papunov \
     -e GOOGLE_APPLICATION_CREDENTIALS=/run/secrets/pm-secret-reader.json \
