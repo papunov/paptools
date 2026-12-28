@@ -23,7 +23,7 @@ description: >-
 
 ```text
 MegaTools (.NET 10 Blazor WASM)
-├── Microsoft.AspNetCore.Components.WebAssembly (10.0.13)
+├── Microsoft.AspNetCore.Components.WebAssembly (10.0.16)
 ├── Radzen.Blazor (6.1.2)                  # UI компоненти, карти, DataGrid, Charts
 ├── Blazored.LocalStorage (4.5.0)          # Клиентско съхранение на настройки & история
 ├── PWA Service Worker                     # Офлайн кеширане и инсталируемост
@@ -266,26 +266,13 @@ dotnet run --launch-profile http
 - Компютър: `http://localhost:5266`
 - Телефон през локална мрежа: `http://192.168.X.X:5266` *(конфигурирано в `Properties/launchSettings.json` с `0.0.0.0:5266`)*.
 
-### CI/CD Пайплайн към Azure:
-Файлът `.github/workflows/azure-static-web-apps-victorious-meadow-0c24a6803.yml` автоматично компилира .NET 10 при пуш в клон `main`:
-```yaml
-- name: Setup .NET SDK
-  uses: actions/setup-dotnet@v4
-  with:
-    dotnet-version: '10.0.x'
-
-- name: Publish Blazor App
-  run: dotnet publish MegaTools.csproj -c Release -o release
-
-- name: Build And Deploy
-  uses: Azure/static-web-apps-deploy@v1
-  with:
-    azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_VICTORIOUS_MEADOW_0C24A6803 }}
-    action: "upload"
-    app_location: "release/wwwroot"
-    output_location: ""
-    skip_app_build: true
-```
+### CI/CD Пайплайн към Azure (Security & Deploy):
+Файлът `.github/workflows/azure-static-web-apps-victorious-meadow-0c24a6803.yml` изпълнява пълни DevSecOps проверки (при `push` към `main`, `pull_request`, седмичен `schedule` всеки понеделник в `06:00 UTC` за нови CVE-та и `workflow_dispatch`), с `permissions: contents: read` (Least Privilege) и `concurrency` контрол:
+1. **`secret-scan` (Gitleaks)**: Сканира цялата Git история (`fetch-depth: 0`) за изтекли API ключове, токени и частни ключове (`gitleaks detect --source . --redact --verbose`).
+2. **`dotnet-sast` (Roslyn Security Analyzers)**: Компилира с `-p:EnableNETAnalyzers=true -p:AnalysisLevel=latest-none -p:AnalysisModeSecurity=All -p:CodeAnalysisTreatWarningsAsErrors=true`.
+3. **`dependency-audit` (.NET NuGetAudit)**: Проверява директни и транзитивни NuGet пакети (`-p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=moderate -p:WarningsAsErrors="NU1901%3BNU1902%3BNU1903%3BNU1904"` + `dotnet list package --vulnerable --include-transitive`).
+4. **`trivy-fs-config-scan` (Trivy)**: След `dotnet restore` сканира файловата система, `project.assets.json`, `wwwroot/` и конфигурациите с `aquasecurity/trivy-action@v0.36.0` (`scan-type: 'fs'`, `scanners: 'vuln,misconfig,secret'`, `severity: 'CRITICAL,HIGH'`, `ignore-unfixed: true`, `exit-code: '1'`).
+5. **`build_and_deploy_job`**: Изпълнява се само след успешни всички 4 security job-а (`needs: [secret-scan, dotnet-sast, dependency-audit, trivy-fs-config-scan]`), публикува `dotnet publish MegaTools.csproj -c Release -o release` и деплойва в Azure Static Web Apps само при `push` към `main` или активен `pull_request` (никога при `schedule`).
 
 ### Опростена Git Архитектура:
 - **Единствен активен клон (`main`)**: Тъй като проектът се поддържа от самостоятелен разработчик, отпада необходимостта от паралелни клонове като `Development`.
