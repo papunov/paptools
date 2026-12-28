@@ -49,12 +49,12 @@ PersonalManager/
   ```bash
   cd Web.ManagerV2
   dotnet user-secrets init
-  dotnet user-secrets set "ConnectionStrings:MongoDB" "mongodb+srv://<username>:<password>@cluster-dev.mongodb.net/PersonalManager"
+  dotnet user-secrets set "ConnectionStrings:MongoDB" "mongodb+srv://<username>:<password>@<cluster-dev>.mongodb.net/PersonalManager"
   ```
 - **PROD Среда (Azure / Linux / Docker)**:
   В PROD среда .NET автоматично презаписва `appsettings.json` през **Environment Variables**:
   - Име на променливата: `ConnectionStrings__MongoDB` (обърнете внимание на двойния долна черта `__`).
-  - Стойност: `mongodb+srv://<username>:<password>@cluster-prod.mongodb.net/PersonalManager?retryWrites=true&w=majority`
+  - Стойност: `mongodb+srv://<username>:<password>@<cluster-prod>.mongodb.net/PersonalManager?retryWrites=true&w=majority`
 
 ### 2. За Python (`PersonalManager-Data-Ingestion`)
 
@@ -68,7 +68,7 @@ PersonalManager/
   Подавайте променливите от секретен масив или през `docker run`:
   ```bash
   docker run -d --name data-ingestion \
-    -e MONGO_URI="mongodb+srv://<username>:<password>@cluster-prod.mongodb.net/?retryWrites=true&w=majority" \
+    -e MONGO_URI="mongodb+srv://<username>:<password>@<cluster-prod>.mongodb.net/?retryWrites=true&w=majority" \
     -e DB_NAME="PersonalManager" \
     personalmanager-data-ingestion
   ```

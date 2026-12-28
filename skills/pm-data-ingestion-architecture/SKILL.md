@@ -83,7 +83,7 @@ PersonalManager-Data-Ingestion/
 
 | Променлива | Описание | Примерна стойност |
 |---|---|---|
-| `MONGO_URI` | MongoDB Atlas Connection String | `mongodb+srv://<username>:<password>@cluster.mongodb.net/?retryWrites=true&w=majority` |
+| `MONGO_URI` | MongoDB Atlas Connection String | `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority` |
 | `DB_NAME` | Име на базата данни | `PersonalManager` |
 | `GEMINI_API_KEY` | API ключ за Google Gemini | `AIzaSy...` |
 | `AI_MODEL` | Модел за анализи на коли и валути | `gemini-2.5-flash` |
