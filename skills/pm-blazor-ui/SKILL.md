@@ -320,6 +320,7 @@ private readonly Dictionary<string, string> _mapUrl = new Dictionary<string, str
    - Плаващите бутони (FAB) имат `border-radius: 50% !important;` и отстояния със `safe-area-inset`.
    - Хедърът крие дълги потребителски имейли под 576px с `display: none !important;`.
 8. ✅ **Reconnection Modal при заспиване**: Дефиниран потребителски `<div id="components-reconnect-modal">` в `_Host.cshtml` с поддръжка на всички състояния (`show`, `retrying`, `failed`, `rejected`) и тъмна тема.
+9. ✅ **Wiki & Мини-хелп (`PageDocumentationCatalog.cs`)**: Всяка нова страница или нова функционалност на съществуваща страница **задължително** се описва в `Web.ManagerV2/Functions/PageDocumentationCatalog.cs`, което автоматично обновява `/wiki` и контекстния бутон `?` (`<PageHelpPopover />`) в `MainLayout.razor`.
 
 ---
 
@@ -373,6 +374,7 @@ private readonly Dictionary<string, string> _mapUrl = new Dictionary<string, str
 - **Header Breadcrumb**: на десктоп (`d-lg-flex`) йерархичният път (`Табло › Група › Страница`) е директно в горната лента на `MainLayout.razor`.
 - **Мобилен Card-View (`< 768px`)**: CSS утилити класове `.pm-mobile-cards` / `.pm-desktop-grid` в `site.css` за чист мобилен изглед без хоризонтално скролиране (вкл. `Subscriptions`, `Reminders`, `BankImports`, `FuelRecords`, `IncomeExpenseDashboard`).
 - **1-Click CSV експорт (`Functions/CsvExportHelper.cs`)**: UTF-8 с BOM за коректно отваряне на кирилица в Excel, интегриран в `TransactionAnalysis`, `FuelRecords` и `DividendCalendar`.
+- **Вградено Wiki (`/wiki`) & Контекстен мини-хелп (`<PageHelpPopover />`)**: захранват се от един източник `Functions/PageDocumentationCatalog.cs` — на всяка страница бутонът `?` в горната лента показва tooltip и мини-хелп (какво можеш да правиш, стъпки, съвети + линк към пълното `/wiki`).
 
 
 
