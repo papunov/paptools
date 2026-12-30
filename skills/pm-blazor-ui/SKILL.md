@@ -339,9 +339,8 @@ private readonly Dictionary<string, string> _mapUrl = new Dictionary<string, str
    - `components-reconnect-failed`: Неуспешно свързване при липса на мрежа (с бутон „Опитай отново“, извикващ `window.Blazor.reconnect()`).
    - `components-reconnect-rejected`: Прекратена сесия при продължително заспиване или рестарт на сървъра (с бутон „Презареди страницата“, извикващ `location.reload()`).
 3. **Визуален стил**:
-   - Тъмен замъглен бекдроп: `background: rgba(11, 15, 25, 0.75) !important; backdrop-filter: blur(10px) !important;`.
-   - Тъмна карта: `background-color: #182234 !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 20px;`.
-   - Градиентен акцентен бутон: `background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)`.
+   - При кратко прекъсване (`components-reconnect-show`, `components-reconnect-retrying`): ненатрапчива плаваща toast лента в горната част на екрана (`pointer-events: none` на контейнера, `border-radius: 999px`) без да блокира целия екран.
+   - При неуспешно свързване или отхвърлена сесия (`components-reconnect-failed`, `components-reconnect-rejected`): тъмен замъглен бекдроп (`rgba(11, 15, 25, 0.75)` + `blur(10px)`) и центрирана карта с бутон за презареждане.
    - Автоматичен овъррайд за `html.theme-light` (бяла карта с тъмен текст `#0f172a`).
 
 ---
@@ -361,6 +360,19 @@ private readonly Dictionary<string, string> _mapUrl = new Dictionary<string, str
 4. **Bootstrap 5.3.8**:
    - Използва се само CSS частта (`wwwroot/css/bootstrap/bootstrap.min.css`) за решетка (grid) и утилити класове (`d-flex`, `row`, `col`, `gap-*`, `mb-*`).
    - Bootstrap JS (`bootstrap.bundle.min.js`) не се зарежда, за да не компрометира виртуалния DOM на Blazor Server.
+
+---
+
+## 15. Споделени UI Компоненти, Навигация и Експорт (`Components/Common` & `Shared`)
+
+- **`<PmKpiCard>`** (`Components/Common/PmKpiCard.razor`): унифицирана KPI карта с икона, заглавие, сума (`pm-sensitive`), `AccentColor` и опционален `DeltaText` (`▲/▼`).
+- **`<PmSkeleton>`** (`Components/Common/PmSkeleton.razor`): shimmer skeleton loader с варианти `kpi`, `table`, `chart`, `card` (използва се в `NetWorth`, `MonthlyReview`, `DividendCalendar`, `TransactionAnalysis`, `Reminders`, `Subscriptions`).
+- **`<PmEmptyState>`** (`Components/Common/PmEmptyState.razor`): празно състояние с икона, заглавие, описание и CTA бутон (`ActionText` + `OnAction` / `ActionHref`).
+- **`<ShortcutsHelpModal>`** (`Shared/ShortcutsHelpModal.razor`): изскачащ cheatsheet при клавиш `?` или бутона с клавиатура в `MainLayout.razor` (`Ctrl+K`, `Alt+N`, `Alt+Q`, `Alt+P`, `?`, `Esc`).
+- **Умeн `NavMenu.razor`**: вградено поле за бързо филтриране на менюто, запомняне на отворените групи в `localStorage` (`window.pmNavPrefs`) и баджове за аларми на **Автомобили** (`CarDocsAlertsCount` ≤30 дни + `CarServiceAlertsCount` ≤30 дни / ≤1000 км).
+- **Header Breadcrumb**: на десктоп (`d-lg-flex`) йерархичният път (`Табло › Група › Страница`) е директно в горната лента на `MainLayout.razor`.
+- **Мобилен Card-View (`< 768px`)**: CSS утилити класове `.pm-mobile-cards` / `.pm-desktop-grid` в `site.css` за чист мобилен изглед без хоризонтално скролиране (вкл. `Subscriptions`, `Reminders`, `BankImports`, `FuelRecords`, `IncomeExpenseDashboard`).
+- **1-Click CSV експорт (`Functions/CsvExportHelper.cs`)**: UTF-8 с BOM за коректно отваряне на кирилица в Excel, интегриран в `TransactionAnalysis`, `FuelRecords` и `DividendCalendar`.
 
 
 

@@ -22,7 +22,7 @@ PersonalManager/
 
 ## Технологичен стек и зависимости
 
-- **Framework**: .NET (Blazor Server)
+- **Framework**: .NET 10 (`net10.0` уеднаквен за `DataModels`, `SysFunctions`, `Web.ManagerV2` и `PersonalManager.Tests`; Blazor Server)
 - **База данни**: MongoDB / MongoDB Atlas (`MongoDB.Driver`, `MongoDB.Bson`, `ObjectId`)
 - **UI фреймуърк**: Bootstrap + Open-Iconic графични икони
 - **Мапинг**: AutoMapper за трансформиране между DataModels и ViewModels
