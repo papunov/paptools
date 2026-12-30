@@ -150,7 +150,9 @@ public class BaseEntity
 
 - **Health Checks (`Startup.cs`, `Web.ManagerV2/Infrastructure/`)**:
   - `GET /health/live` (анонимен, tag `live`) — проверка дали процесът работи (`self`).
-  - `GET /health/ready` (анонимен, tag `ready`) — `MongoDbHealthCheck` с реален `ping` към MongoDB Atlas (5s timeout) и JSON отговор през `HealthCheckResponseWriter`.
+  - `GET /health/ready` (анонимен, tag `ready`) — `MongoDbHealthCheck` с реален `ping` към MongoDB Atlas (5s timeout) и JSON отговор през `HealthCheckResponseWriter` (вкл. поле `version` от `AppVersionInfo`).
+- **Автоматично версиониране (`AppVersionInfo`, `Web.ManagerV2.csproj`, `MainLayout.razor`)**:
+  - Детерминирана версия `vYYYY.MM.DD-<7-char-sha>` (от датата и SHA на Git commit-а), еднаква за локалния `papsrv01` Podman билд (`--build-arg GIT_SHA/COMMIT_DATE/BUILD_ID`) и Azure App Service (`dotnet publish`). Показва се във футъра на сайта (с tooltip за Build ID и час на билда) и в `/health/live` & `/health/ready`.
   - В `azure-pipelines.yml` деплоят на `papsrv01` проверява `http://127.0.0.1:8085/health/ready` (до 15 опита × 2s) и при неуспех автоматично прави **rollback** към предишния образ на контейнера `papmgr2`.
 - **Rate Limiting (`AddRateLimiter` / `UseRateLimiter`)**:
   - Политика `cron` (FixedWindow: 10 req/min) за `BrokerSyncCronController` и `AutomationController`.
